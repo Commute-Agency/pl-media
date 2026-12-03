@@ -1,9 +1,12 @@
 import manifest from "./scripts/manifest.js";
 
-const GSAP_VERSION = "3.12.7";
+const GSAP_VERSION = "3.15.0";
 
 const gsapFile = (file) =>
 	`https://cdn.jsdelivr.net/npm/gsap@${GSAP_VERSION}/dist/${file}`;
+
+const clubFile = (file) =>
+	`https://cdn.prod.website-files.com/gsap/${GSAP_VERSION}/${file}`;
 
 /**
  * Public plugins come from jsDelivr.
@@ -14,22 +17,20 @@ const gsapFile = (file) =>
 export const pluginSources = {
 	ScrollTrigger: gsapFile("ScrollTrigger.min.js"),
 	Draggable: gsapFile("Draggable.min.js"),
-	DrawSVGPlugin: "",
-	CustomEase: "",
-	InertiaPlugin: "",
-	MotionPathPlugin: "",
+	DrawSVGPlugin: clubFile("DrawSVGPlugin.min.js"),
+	CustomEase: clubFile("CustomEase.min.js"),
+	InertiaPlugin: clubFile("InertiaPlugin.min.js"),
+	MotionPathPlugin: clubFile("MotionPathPlugin.min.js"),
 };
 
 const components = Object.fromEntries(
 	manifest.map((entry) => [entry.component, entry]),
 );
 
-export function plan(names, { lenis = false } = {}) {
+export function plan(names) {
 	const modules = [];
 	const plugins = new Set();
 	const skipped = [];
-
-	if (lenis) plugins.add("ScrollTrigger");
 
 	for (const name of new Set(names)) {
 		const component = components[name];
@@ -45,7 +46,7 @@ export function plan(names, { lenis = false } = {}) {
 		for (const plugin of component.plugins) plugins.add(plugin);
 	}
 
-	const needsGsap = modules.length > 0 || lenis;
+	const needsGsap = modules.length > 0;
 	return {
 		gsap: needsGsap,
 		plugins: needsGsap ? [...plugins] : [],
@@ -73,8 +74,7 @@ export async function start(root = document) {
 	const names = [...root.querySelectorAll("[data-component]")].map(
 		(element) => element.getAttribute("data-component"),
 	);
-	const lenis = typeof Lenis !== "undefined";
-	const next = plan(names, { lenis });
+	const next = plan(names);
 
 	for (const { name, missing } of next.skipped) {
 		console.warn(
@@ -89,11 +89,6 @@ export async function start(root = document) {
 
 	const loaded = next.plugins.map((plugin) => window[plugin]).filter(Boolean);
 	if (loaded.length) gsap.registerPlugin(...loaded);
-
-	if (lenis) {
-		const { initLenis } = await import("./scripts/init-lenis.js");
-		whenWebflowReady(() => initLenis());
-	}
 
 	await Promise.all(
 		next.modules.map(async (component) => {

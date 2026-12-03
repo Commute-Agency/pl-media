@@ -1,6 +1,6 @@
 # PL Media scripts
 
-One file in `scripts/` is one Webflow animation. GSAP and Lenis stay on the page. Production loads a **tag**. The next change gets a new tag.
+One file in `scripts/` is one Webflow animation. GSAP stays on the page. Lenis is started in the Webflow project, not by this repo. Production loads a **tag**. The next change gets a new tag.
 
 ```text
 pl-media/
@@ -17,8 +17,7 @@ pl-media/
 │   ├── magnetic-cards.js        [data-component="magnetic-cards"]
 │   ├── case-study-section.js    [data-component="case-study"]
 │   ├── case-study-slider.js     imported by case-study-section.js
-│   ├── follow-cursor.js         [data-component="cursor"]
-│   └── init-lenis.js            called by boot when the Lenis global exists
+│   └── follow-cursor.js         [data-component="cursor"]
 └── tooling/
     ├── write-manifest.mjs       rebuilds scripts/manifest.js
     └── sync-webflow-urls.mjs    fills the URL below from origin + current tag or commit
@@ -32,7 +31,7 @@ Designer element
         │
         ▼
 Site settings → Custom code → Footer code
-  1. Lenis         the library only; master starts it
+  1. Lenis         library and startup live in the Webflow project
   2. master.js     loads GSAP, the plugins, and the animations on the page
         │
         ▼
@@ -43,12 +42,11 @@ Publish
 
 <!-- cdn-sync -->
 
-Latest ref: `1af6c00869c3375310cda72f3cdd364d7db5f114` on `Commute-Agency/pl-media` (commit; tag a release before production).
+Latest ref: `e04a750c15bea80ab2b5fff5e9e5101b030f5fca` on `Commute-Agency/pl-media` (commit; tag a release before production).
 
-Lenis, then boot:
+Boot:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Commute-Agency/pl-media@1af6c00869c3375310cda72f3cdd364d7db5f114/master.js"></script>
 ```
 
@@ -103,4 +101,4 @@ Do not import GSAP or Lenis. Do not call the function at the bottom of the file.
 
 Commit the new file and `scripts/manifest.js` together.
 
-A helper that another script imports, such as `case-study-slider.js`, exports only its function. No `component` line, so `write-manifest.mjs` leaves it out. `init-lenis.js` is the same: `master.js` calls it when the Lenis library is already on the page.
+A helper that another script imports, such as `case-study-slider.js`, exports only its function. No `component` line, so `write-manifest.mjs` leaves it out. Lenis is not part of this repo. If a script reads `window.lenis`, that instance comes from the Webflow project.

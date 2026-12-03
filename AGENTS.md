@@ -21,7 +21,7 @@ export function camelName() {
 - `master.js` calls the exported function. Do not call it at the bottom of the file.
 - Do not import GSAP or Lenis. Use the `gsap` global.
 - A helper such as `case-study-slider.js` exports functions only. No `component` line, so the manifest ignores it.
-- `init-lenis.js` is not a component. `master.js` calls it when the Lenis global exists.
+- Lenis is started in the Webflow project. Do not add an init script for it here. Scripts may read `window.lenis` when that global already exists.
 
 Regenerate the manifest when `component`, `plugins`, the exported function name, or the file name changes. Commit the script and `scripts/manifest.js` together.
 
