@@ -1,3 +1,8 @@
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "magnetic-cards";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = ["InertiaPlugin"];
+
 export function magneticCards() {
 	const root = document.querySelector("[data-component='magnetic-cards']");
 	if (!root) return;
@@ -232,7 +237,3 @@ export function magneticCards() {
 	};
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	magneticCards();
-});

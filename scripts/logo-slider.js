@@ -1,3 +1,8 @@
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "logo-slider";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = ["ScrollTrigger","Draggable","InertiaPlugin","MotionPathPlugin"];
+
 export function logoSlider() {
 	const root = document.querySelector("[data-component='logo-slider']");
 	if (!root) return;
@@ -404,7 +409,3 @@ export function logoSlider() {
 	};
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	logoSlider();
-});

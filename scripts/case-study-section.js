@@ -1,5 +1,11 @@
 import { caseStudySlider } from "./case-study-slider.js";
 
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "case-study";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = ["ScrollTrigger","DrawSVGPlugin","Draggable","InertiaPlugin"];
+
+
 export function caseStudySection() {
 	const root = document.querySelector("[data-component='case-study']");
 	if (!root) return;
@@ -167,7 +173,3 @@ export function caseStudySection() {
 	init();
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	caseStudySection();
-});

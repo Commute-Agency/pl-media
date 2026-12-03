@@ -25,7 +25,3 @@ export function initLenis() {
 	gsap.ticker.lagSmoothing(0);
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	initLenis();
-});

@@ -1,3 +1,8 @@
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "inner-hero";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = [];
+
 export function innerHero() {
 	const component = document.querySelector("[data-component='inner-hero']");
 	if (!component) return;
@@ -227,7 +232,3 @@ export function innerHero() {
 	init();
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	innerHero();
-});

@@ -1,3 +1,8 @@
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "results";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = ["ScrollTrigger"];
+
 export function resultSection() {
 	const root = document.querySelector("[data-component='results']");
 	if (!root) return;
@@ -82,7 +87,3 @@ export function resultSection() {
 	root._revertResults = () => mm.revert();
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	resultSection();
-});

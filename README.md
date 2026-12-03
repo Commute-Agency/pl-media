@@ -1,34 +1,106 @@
 # PL Media scripts
 
-Versioned animation scripts for Webflow. Each public animation is one file. GSAP, Club plugins, and Lenis stay on the page as globals and are not bundled.
+One file in `scripts/` is one Webflow animation. GSAP and Lenis stay on the page. Production loads a **tag**. The next change gets a new tag.
 
-Push to GitHub. Webflow loads a file from jsDelivr. Pin a tag on production.
-
-```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/USER/pl-media@1.0.0/scripts/inner-hero.js"></script>
+```text
+pl-media/
+├── master.js                    reads the manifest and loads GSAP + the animations
+├── scripts/
+│   ├── manifest.js              generated from each file's component and plugins
+│   ├── inner-hero.js            [data-component="inner-hero"]
+│   ├── path-animation.js        [data-component="path"]
+│   ├── radial-slider.js         [data-component="radial-slider"]
+│   ├── logo-slider.js           [data-component="logo-slider"]
+│   ├── marquee.js               [data-component="marquee"]
+│   ├── result-section.js        [data-component="results"]
+│   ├── solutions-section.js     [data-component="solutions"]
+│   ├── magnetic-cards.js        [data-component="magnetic-cards"]
+│   ├── case-study-section.js    [data-component="case-study"]
+│   ├── case-study-slider.js     imported by case-study-section.js
+│   ├── follow-cursor.js         [data-component="cursor"]
+│   └── init-lenis.js            called by boot when the Lenis global exists
+└── tooling/
+    ├── write-manifest.mjs       rebuilds scripts/manifest.js
+    └── sync-webflow-urls.mjs    fills the URL below from origin + current tag or commit
 ```
 
-While testing a branch, use the commit SHA so the CDN does not serve a stale `main`:
+## On a Webflow page
 
-```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/USER/pl-media@COMMIT/scripts/inner-hero.js"></script>
+```text
+Designer element
+  data-component = value in the tree
+        │
+        ▼
+Site settings → Custom code → Footer code
+  1. Lenis         the library only; master starts it
+  2. master.js     loads GSAP, the plugins, and the animations on the page
+        │
+        ▼
+Publish
 ```
 
-`case-study-slider.js` is imported by `case-study-section.js`. Do not add it on its own.
+`master.js` is the only file pasted in Webflow. It reads `[data-component]` on that page and requests GSAP plus the plugins declared by those files. ScrollTrigger and Draggable come from jsDelivr. DrawSVG, CustomEase, Inertia, and MotionPath need their Webflow asset URLs in `pluginSources` inside `master.js`. Until a Club URL is set, master skips that animation and leaves the others running.
 
-Public files: `inner-hero`, `path-animation`, `radial-slider`, `logo-slider`, `marquee`, `result-section`, `solutions-section`, `magnetic-cards`, `case-study-section`, `follow-cursor`, `init-lenis`.
+<!-- cdn-sync -->
 
-## Change a script
+Latest ref: `1af6c00869c3375310cda72f3cdd364d7db5f114` on `Commute-Agency/pl-media` (commit; tag a release before production).
 
-1. Edit `scripts/<name>.js`.
-2. Commit and push.
-3. Open the jsDelivr URL with that commit SHA and confirm the file.
-4. Tag a release and point the Webflow `src` at `@<tag>`.
+Lenis, then boot:
 
-A tag already used in Webflow stays frozen. The next change gets a new tag.
+```html
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Commute-Agency/pl-media@1af6c00869c3375310cda72f3cdd364d7db5f114/master.js"></script>
+```
 
-## Add a script
+<!-- /cdn-sync -->
 
-1. Add `scripts/<name>.js`. Select a root with `[data-component='…']` and return if it is missing. GSAP and Lenis are globals; do not import them.
-2. Register it on `window.Webflow` at the bottom of the file, same as the other scripts.
-3. Push, confirm the URL, then paste that URL into Webflow.
+Refresh that URL after a release:
+
+```bash
+node tooling/sync-webflow-urls.mjs
+```
+
+## New version
+
+```text
+edit scripts/<file>.js → node tooling/write-manifest.mjs → push → test with the commit SHA
+        → merge → git tag 1.0.1 && git push origin 1.0.1
+        → node tooling/sync-webflow-urls.mjs → paste in Webflow → publish
+```
+
+A tag already used in Webflow stays frozen. jsDelivr keeps that URL. Do not move it.
+
+## New script
+
+Webflow still pastes only `master.js`. A new animation is a file under `scripts/` that the manifest can see.
+
+```text
+scripts/<file>.js
+  export const component   →  data-component on the element
+  export const plugins     →  names from pluginSources in master.js
+  export function …        →  the name master calls
+        │
+        ▼
+node tooling/write-manifest.mjs
+        │
+        ▼
+scripts/manifest.js        generated — do not edit
+```
+
+```js
+export const component = "marquee";
+export const plugins = [];
+
+export function marquee() {
+  const roots = document.querySelectorAll("[data-component='marquee']");
+  if (!roots.length) return;
+}
+```
+
+`plugins` uses the keys in `pluginSources`: `ScrollTrigger`, `Draggable`, `DrawSVGPlugin`, `CustomEase`, `InertiaPlugin`, `MotionPathPlugin`. Core GSAP is loaded for you. A Club plugin with an empty URL in `master.js` makes boot skip this animation until that URL is set.
+
+Do not import GSAP or Lenis. Do not call the function at the bottom of the file. `master.js` does that when the attribute is on the page.
+
+Commit the new file and `scripts/manifest.js` together.
+
+A helper that another script imports, such as `case-study-slider.js`, exports only its function. No `component` line, so `write-manifest.mjs` leaves it out. `init-lenis.js` is the same: `master.js` calls it when the Lenis library is already on the page.

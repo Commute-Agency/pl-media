@@ -1,3 +1,8 @@
+// component: data-component value in Webflow. master.js runs this file only when that attribute is on the page.
+export const component = "marquee";
+// plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
+export const plugins = [];
+
 export function marquee() {
 	const roots = document.querySelectorAll("[data-component='marquee']");
 	if (!roots.length) return;
@@ -215,7 +220,7 @@ export function marquee() {
 			visibility.observe(root);
 			resizeObserver?.observe(root);
 			tracks.forEach((track) => {
-				track.originals.forEach((item) => resizeObserver?.observe(item));
+				track.originals.forEach((item) => {resizeObserver?.observe(item)});
 			});
 			window.addEventListener("resize", onResize);
 			gsap.ticker.add(tick);
@@ -229,7 +234,3 @@ export function marquee() {
 	});
 }
 
-window.Webflow ||= [];
-window.Webflow.push(() => {
-	marquee();
-});
