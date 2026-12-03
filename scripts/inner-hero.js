@@ -7,7 +7,6 @@ export function innerHero() {
 	const component = document.querySelector("[data-component='inner-hero']");
 	if (!component) return;
 
-	console.log(component);
 	const background = component.querySelector("[data-target='background']");
 	const content = component.querySelector("[data-target='content']");
 	if (!background || !content) return;
