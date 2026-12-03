@@ -4,6 +4,8 @@ Webflow loads only `master.js`. One file in `scripts/` is one animation. `script
 
 For create, modify, rename, or delete, follow [.cursor/skills/pl-script/SKILL.md](.cursor/skills/pl-script/SKILL.md).
 
+To publish, or to point the Webflow footer at `master.js`, follow [.cursor/skills/pl-publish/SKILL.md](.cursor/skills/pl-publish/SKILL.md).
+
 ## Script contract
 
 ```js

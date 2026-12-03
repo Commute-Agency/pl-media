@@ -31,32 +31,12 @@ export function solutionsSection() {
 
 		gsap.set(cards, {
 			gridArea: "1/1",
-			transformOrigin: "50% 0%",
+			transformOrigin: "50% 100%",
 			zIndex: (index, _card, all) => all.length - index,
 			scale: (index) => 1 - index * CARDS_OFFSET,
-			yPercent: (index) => -index * CARDS_OFFSET * 100,
+			yPercent: (index) => index * CARDS_OFFSET * 100,
 			force3D: true,
 		});
-	};
-
-	const cardsEnterAnimation = () => {
-		const animation = gsap.timeline({
-			id: "cardsEnterAnimation",
-			scrollTrigger: {
-				trigger: section,
-				start: "top center",
-				end: "bottom center",
-				toggleActions: "play pause resume reverse",
-			},
-		});
-
-		animation.from(cards, {
-			yPercent: 100,
-			stagger: 0.09,
-			ease: CustomEase.create("custom", "M0,0 C0.68,-0.6 0.32,1.6 1,1 "),
-			duration: 1,
-		});
-		return animation;
 	};
 
 	const cardsScrubAnimation = () => {
@@ -84,8 +64,8 @@ export function solutionsSection() {
 			animation.to(
 				cards[step],
 				{
-					yPercent: -120,
-					rotateX: 10,
+					yPercent: 120,
+					rotateX: -10,
 				},
 				step,
 			);
@@ -95,7 +75,7 @@ export function solutionsSection() {
 				animation.to(
 					cards[index],
 					{
-						yPercent: -slot * CARDS_OFFSET * 100,
+						yPercent: slot * CARDS_OFFSET * 100,
 						scale: 1 - slot * CARDS_OFFSET,
 					},
 					step,
@@ -128,7 +108,6 @@ export function solutionsSection() {
 
 	function init() {
 		placeStackCards();
-		// cardsEnterAnimation();
 		cardsScrubAnimation();
 		pathMotion();
 	}
