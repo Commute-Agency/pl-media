@@ -5,20 +5,17 @@ export const plugins = [];
 
 export function modal() {
 	const components = document.querySelectorAll("[data-component='modal']");
-	if (!components.length) return () => {};
+	if (!components.length) return;
 
 	const cleanups = [];
 
 	components.forEach((component) => {
-		component._revertModal?.();
+		component._cleanUpModal?.();
 
 		const dialog = component.querySelector("[data-modal='dialog']");
-		const openers = [
-			...(component.matches("[data-modal='open']") ? [component] : []),
-			...component.querySelectorAll("[data-modal='open']"),
-		];
-		const closers = component.querySelectorAll("[data-modal='close']");
-		if (!dialog || !openers.length) return;
+		const opener = component.querySelector("[data-modal='open']");
+		const closer = component.querySelector("[data-modal='close']");
+		if (!dialog || !opener.length) return;
 
 		const setOpen = (isOpen) => {
 			component.dataset.modalState = isOpen ? "open" : "closed";
@@ -36,18 +33,18 @@ export function modal() {
 			dialog.close();
 		};
 
-		openers.forEach((button) => {button.addEventListener("click", onOpen)});
-		closers.forEach((button) => {button.addEventListener("click", onClose)});
+		opener.addEventListener("click", onOpen);
+		closer.addEventListener("click", onClose);
 		setOpen(false);
 
 		const cleanup = () => {
-			openers.forEach((button) => {button.removeEventListener("click", onOpen)});
-			closers.forEach((button) => {button.removeEventListener("click", onClose)});
+			opener.removeEventListener("click", onOpen);
+			closer.removeEventListener("click", onClose);
 			setOpen(false);
-			delete component._revertModal;	
+			delete component._cleanUpModal;	
 		};
 
-		component._revertModal = cleanup;
+		component._cleanUpModal = cleanup;
 		cleanups.push(cleanup);
 	});
 
