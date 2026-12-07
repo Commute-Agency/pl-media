@@ -32,6 +32,8 @@ Publish
 
 
 
+<!-- cdn-sync -->
+
 Latest ref: `e04a750c15bea80ab2b5fff5e9e5101b030f5fca` on `Commute-Agency/pl-media` (commit; tag a release before production).
 
 Boot:
@@ -39,6 +41,8 @@ Boot:
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/Commute-Agency/pl-media@1af6c00869c3375310cda72f3cdd364d7db5f114/master.js"></script>
 ```
+
+<!-- /cdn-sync -->
 
 
 
