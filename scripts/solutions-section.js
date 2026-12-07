@@ -3,115 +3,108 @@ export const component = "solutions";
 // plugins: names from pluginSources in master.js. Core GSAP is loaded for you. A name with no URL there skips this animation.
 export const plugins = ["ScrollTrigger","DrawSVGPlugin","CustomEase"];
 
+/*
+ * 3D card stack, modelled on brandappart.com/#services:
+ * - the list pins in the middle of the viewport
+ * - cards behind peek out below, smaller through depth (translateZ + perspective)
+ * - on scroll the front card leaves upwards tilting back (rotateX)
+ *   while the rest move forward one slot
+ */
 export function solutionsSection() {
 	const root = document.querySelector("[data-component='solutions']");
-
 	if (!root) return;
+
+	if (root._revertSolutions) root._revertSolutions();
 
 	const section = root.closest("section") || root;
 	const path = root.querySelector("[data-target='path'] path");
 	const list = root.querySelector("[data-target='list']");
 	const cards = gsap.utils.toArray("[data-target='list'] > *", root);
 
-	const CARDS_OFFSET = 0.05;
-	const SCROLL_DURATION = 1;
+	if (!list || cards.length < 2) return;
 
-	if (!cards.length) return;
+	const PERSPECTIVE = 288; // px, same as the reference
+	const DEPTH = 30; // px of translateZ per slot
+	const OFFSET_Y = 9.25; // yPercent per slot: how much each card peeks out below
+	const EXIT_ROTATE = 15; // deg of rotateX while leaving
+	const STEP = 1; // viewports of scroll per card
+	const HOLD = 0.25; // pause on the last card before the pin releases
 
-	if (!ScrollTrigger || !DrawSVGPlugin || CustomEase) {
-		gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, CustomEase);
-	}
+	const mm = gsap.matchMedia();
 
-	const placeStackCards = () => {
+	mm.add("(prefers-reduced-motion: no-preference)", () => {
+		const steps = cards.length - 1;
+
 		gsap.set(list, {
 			display: "grid",
 			gridTemplateColumns: "1fr",
 			gridTemplateRows: "1fr",
+			perspective: PERSPECTIVE,
 		});
 
 		gsap.set(cards, {
 			gridArea: "1/1",
-			transformOrigin: "50% 100%",
+			transformOrigin: "50% 50%",
 			zIndex: (index, _card, all) => all.length - index,
-			scale: (index) => 1 - index * CARDS_OFFSET,
-			yPercent: (index) => index * CARDS_OFFSET * 100,
+			yPercent: (index) => index * OFFSET_Y,
+			z: (index) => -index * DEPTH,
+			rotateX: 0,
 			force3D: true,
 		});
-	};
 
-	const cardsScrubAnimation = () => {
-		const steps = Math.max(cards.length - 1, 0);
-		const animation = gsap.timeline({
+		const timeline = gsap.timeline({
 			id: "cardsScrubAnimation",
-			defaults: {
-				duration: 1,
-				ease: "none",
-				force3D: true,
-				delay: (index) => (index === 0 ? 0.1 : 1),
-			},
+			defaults: { duration: 1, ease: "power2.inOut" },
 			scrollTrigger: {
 				trigger: list,
 				start: "center center",
-				end: () => `+=${window.innerHeight * cards.length * SCROLL_DURATION}`,
+				end: () => `+=${window.innerHeight * (steps * STEP + HOLD)}`,
 				pin: true,
 				pinSpacing: true,
-				scrub: 0.5,
-				toggleActions: "play pause resume reverse",
+				scrub: 0.6,
+				// no anticipatePin: with Lenis smoothing it pins ~50px early and the list jumps
+				invalidateOnRefresh: true,
 			},
 		});
 
 		for (let step = 0; step < steps; step += 1) {
-			animation.to(
+			timeline.to(
 				cards[step],
 				{
-					yPercent: 120,
-					rotateX: -10,
+					y: () => -window.innerHeight * 1.05,
+					rotateX: EXIT_ROTATE,
 				},
 				step,
 			);
 
 			for (let index = step + 1; index < cards.length; index += 1) {
 				const slot = index - step - 1;
-				animation.to(
+				timeline.to(
 					cards[index],
 					{
-						yPercent: slot * CARDS_OFFSET * 100,
-						scale: 1 - slot * CARDS_OFFSET,
+						yPercent: slot * OFFSET_Y,
+						z: -slot * DEPTH,
 					},
 					step,
 				);
 			}
 		}
 
-		return animation;
-	};
+		timeline.to({}, { duration: HOLD });
+	});
 
-	const pathMotion = () => {
-		const animation = gsap.timeline({
-			id: "pathMotion",
+	if (path) {
+		gsap.from(path, {
+			drawSVG: 1,
+			duration: 2,
+			ease: CustomEase.create("solutionsPath", "M0,0 C0.65,0 0.35,1 1,1 "),
 			scrollTrigger: {
 				trigger: section,
 				start: "top center",
 				scrub: 1,
-				toggleActions: "play pause resume reverse",
 			},
 		});
-
-		animation.from(path, {
-			drawSVG: 1,
-			duration: 2,
-			ease: CustomEase.create("custom", "M0,0 C0.65,0 0.35,1 1,1 "),
-		});
-
-		return animation;
-	};
-
-	function init() {
-		placeStackCards();
-		cardsScrubAnimation();
-		pathMotion();
 	}
 
-	init();
+	root._revertSolutions = () => mm.revert();
 }
-
