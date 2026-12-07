@@ -38,7 +38,7 @@ After any create, modify, or delete that changes `component`, `plugins`, the exp
 node tooling/write-manifest.mjs
 ```
 
-Commit the script and `scripts/manifest.js` together. Do not retag or run `tooling/sync-webflow-urls.mjs` unless the user asks to publish.
+Commit the script and `scripts/manifest.js` together. Do not retag or run `tooling/sync-webflow-urls.mjs` unless the user asks to publish. Publishing and the Webflow footer check are in [pl-publish](../pl-publish/SKILL.md).
 
 ## Create
 

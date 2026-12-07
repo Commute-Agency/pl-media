@@ -1,0 +1,42 @@
+name: Sync Webflow URL
+
+on:
+  push:
+    branches:
+      - develop
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-actions[bot]'
+    steps:
+      - name: Checkout the branch that should hold the URL
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_type == 'tag' ? github.event.repository.default_branch : github.ref_name }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Write the ref into README
+        run: node tooling/sync-webflow-urls.mjs "${{ github.ref_type == 'tag' ? github.ref_name : github.sha }}"
+
+      - name: Commit README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --staged --quiet; then
+            echo "README already points at this ref."
+            exit 0
+          fi
+          git commit -m "Point the Webflow boot URL at ${{ github.ref_type == 'tag' ? github.ref_name : github.sha }}."
+          git push origin "HEAD:${{ github.ref_type == 'tag' ? github.event.repository.default_branch : github.ref_name }}"

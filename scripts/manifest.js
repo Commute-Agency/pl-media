@@ -6,6 +6,7 @@ export default [
 	{ component: "logo-slider", file: "logo-slider.js", run: "logoSlider", plugins: ["ScrollTrigger", "Draggable", "InertiaPlugin", "MotionPathPlugin"] },
 	{ component: "magnetic-cards", file: "magnetic-cards.js", run: "magneticCards", plugins: ["InertiaPlugin"] },
 	{ component: "marquee", file: "marquee.js", run: "marquee", plugins: [] },
+	{ component: "modal", file: "modal.js", run: "modal", plugins: [] },
 	{ component: "path", file: "path-animation.js", run: "pathAnimation", plugins: ["ScrollTrigger", "DrawSVGPlugin", "CustomEase"] },
 	{ component: "radial-slider", file: "radial-slider.js", run: "radialSlider", plugins: ["Draggable", "InertiaPlugin"] },
 	{ component: "results", file: "result-section.js", run: "resultSection", plugins: ["ScrollTrigger"] },
