@@ -13,7 +13,10 @@ export function modal() {
 		component._revertModal?.();
 
 		const dialog = component.querySelector("[data-modal='dialog']");
-		const openers = component.querySelectorAll("[data-modal='open']");
+		const openers = [
+			...(component.matches("[data-modal='open']") ? [component] : []),
+			...component.querySelectorAll("[data-modal='open']"),
+		];
 		const closers = component.querySelectorAll("[data-modal='close']");
 		if (!dialog || !openers.length) return;
 
