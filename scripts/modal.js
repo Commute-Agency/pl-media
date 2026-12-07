@@ -6,8 +6,7 @@ export const plugins = [];
 export function modal() {
 	const components = document.querySelectorAll("[data-component='modal']");
 	if (!components.length) return;
-
-
+  
 	const cleanups = [];
 
 	components.forEach((component) => {
