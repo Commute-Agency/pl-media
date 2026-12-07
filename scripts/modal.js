@@ -15,7 +15,8 @@ export function modal() {
 		const dialog = component.querySelector("[data-modal='dialog']");
 		const opener = component.querySelector("[data-modal='open']");
 		const closer = component.querySelector("[data-modal='close']");
-		if (!dialog || !opener.length) return;
+		
+		if (!dialog || !opener || !closer) return;
 
 		const setOpen = (isOpen) => {
 			component.dataset.modalState = isOpen ? "open" : "closed";

@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const readmePath = resolve(root, "README.md");
-const start = "<!-- cdn-sync -->";
-const end = "<!-- /cdn-sync -->";
+const refStart = "<!-- cdn-sync -->";
+const refEnd = "<!-- /cdn-sync -->";
+const masterStart = "<!-- cdn-sync-master -->";
+const masterEnd = "<!-- /cdn-sync-master -->";
 
 function git(args) {
 	return execFileSync("git", args, {
@@ -52,33 +54,33 @@ function currentVersion() {
 }
 
 const { owner, repo } = repoFromOrigin(git(["remote", "get-url", "origin"]));
-const { ref, kind } = currentVersion();
-const cdnRef = new RegExp(
-	`https://cdn\\.jsdelivr\\.net/gh/${owner}/${repo}@[^s"'<>/]+`,
-	"g",
-);
+const { ref } = currentVersion();
 
-const readme = readFileSync(readmePath, "utf8");
-const startAt = readme.indexOf(start);
-const endAt = readme.indexOf(end);
-if (startAt === -1 || endAt === -1 || endAt < startAt) {
-	throw new Error("README is missing the <!-- cdn-sync --> block.");
+function fillBlock(readme, start, end, body) {
+	const startAt = readme.indexOf(start);
+	const endAt = readme.indexOf(end);
+	if (startAt === -1 || endAt === -1 || endAt < startAt) {
+		throw new Error(`README is missing the ${start} block.`);
+	}
+	const before = readme.slice(0, startAt + start.length);
+	const after = readme.slice(endAt);
+	return `${before}\n${body}\n${after}`;
 }
 
-const before = readme.slice(0, startAt + start.length);
-const block = readme.slice(startAt + start.length, endAt);
-const after = readme.slice(endAt);
+const masterSnippet = [
+	"```html",
+	`<script type="module" src="https://cdn.jsdelivr.net/gh/${owner}/${repo}@${ref}/master.js"></script>`,
+	"```",
+].join("\n");
 
-const note =
-	kind === "tag"
-		? `Latest ref: \`${ref}\` on \`${owner}/${repo}\` (tag).`
-		: `Latest ref: \`${ref}\` on \`${owner}/${repo}\` (commit; tag a release before production).`;
+const readme = readFileSync(readmePath, "utf8");
+const next = fillBlock(
+	fillBlock(readme, refStart, refEnd, ref),
+	masterStart,
+	masterEnd,
+	masterSnippet,
+);
 
-const nextBlock = block
-	.replace(/Latest ref:.*$/m, note)
-	.replace(cdnRef, `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${ref}`);
-
-const next = `${before}${nextBlock}${after}`;
 if (next === readme) {
 	console.log(`${owner}/${repo}@${ref} already filled.`);
 } else {
