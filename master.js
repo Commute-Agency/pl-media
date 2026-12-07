@@ -84,18 +84,50 @@ export async function start(root = document) {
 
 	if (!next.gsap) return next;
 
-	await loadScript(gsapFile("gsap.min.js"));
-	await Promise.all(next.plugins.map((plugin) => loadScript(pluginSources[plugin])));
+	/* Webflow can already ship GSAP (site setting) and Lenis binds to that copy.
+	   Loading a second copy splits ScrollTrigger in two, so reuse what exists. */
+	if (!window.gsap) await loadScript(gsapFile("gsap.min.js"));
+	await Promise.all(
+		next.plugins
+			.filter((plugin) => !window[plugin])
+			.map((plugin) => loadScript(pluginSources[plugin])),
+	);
 
 	const loaded = next.plugins.map((plugin) => window[plugin]).filter(Boolean);
 	if (loaded.length) gsap.registerPlugin(...loaded);
 
-	await Promise.all(
-		next.modules.map(async (component) => {
-			const module = await import(`./scripts/${component.file}`);
-			whenWebflowReady(() => module[component.run]());
-		}),
+	/* Import in parallel, but run in one pass and in page order. Pinned
+	   ScrollTriggers must be created top to bottom, or a lower pin ignores
+	   the spacer of a pin above it and starts too early. */
+	const loadedModules = await Promise.all(
+		next.modules.map(async (component) => ({
+			component,
+			module: await import(`./scripts/${component.file}`),
+		})),
 	);
+
+	const pageOrder = (name) =>
+		[...root.querySelectorAll("[data-component]")].findIndex(
+			(element) => element.getAttribute("data-component") === name,
+		);
+	loadedModules.sort(
+		(a, b) => pageOrder(a.component.component) - pageOrder(b.component.component),
+	);
+
+	whenWebflowReady(() => {
+		for (const { component, module } of loadedModules) {
+			try {
+				module[component.run]();
+			} catch (error) {
+				console.error(`[pl-media] ${component.component} failed`, error);
+			}
+		}
+
+		if (window.ScrollTrigger) {
+			ScrollTrigger.sort();
+			ScrollTrigger.refresh();
+		}
+	});
 
 	return next;
 }
