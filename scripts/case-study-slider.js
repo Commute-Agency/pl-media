@@ -1,13 +1,13 @@
 export function caseStudySlider() {
-	const root = document.querySelector("[data-component='case-slider']");
-	if (!root) return;
+	const component = document.querySelector("[data-component='case-slider']");
+	if (!component) return;
 
-	if (root._revertCaseSlider) root._revertCaseSlider();
+	if (component._revertCaseSlider) component._revertCaseSlider();
 
-	const wrapper = root.querySelector("[data-target='wrapper']");
-	const list = root.querySelector("[data-target='list']");
-	const items = gsap.utils.toArray("[data-target='item']", list || root);
-	const pagination = root.querySelector("[data-target='pagination']");
+	const wrapper = component.querySelector("[data-target='wrapper']");
+	const list = component.querySelector("[data-target='list']");
+	const items = gsap.utils.toArray("[data-target='item']", list || component);
+	const pagination = component.querySelector("[data-target='pagination']");
 
 	if (!list || !items.length) return;
 
@@ -21,13 +21,13 @@ export function caseStudySlider() {
 	};
 
 	// data-stack, data-stack-limit, data-scale, data-threshold, data-duration, data-ease
-	const STACK = readNumber(root.dataset.stack, 36);
-	const STACK_LIMIT = Math.max(1, readNumber(root.dataset.stackLimit, 4));
-	const BEHIND_SCALE = readNumber(root.dataset.scale, 0.94);
-	const THRESHOLD = readNumber(root.dataset.threshold, 0.2);
-	const DURATION = readNumber(root.dataset.duration, 0.7);
-	const EASE = root.dataset.ease || "power3.out";
-	const RESIZE_DEBOUNCE = readNumber(root.dataset.resizeDebounce, 150);
+	const STACK = readNumber(component.dataset.stack, 36);
+	const STACK_LIMIT = Math.max(1, readNumber(component.dataset.stackLimit, 4));
+	const BEHIND_SCALE = readNumber(component.dataset.scale, 0.94);
+	const THRESHOLD = readNumber(component.dataset.threshold, 0.2);
+	const DURATION = readNumber(component.dataset.duration, 0.7);
+	const EASE = component.dataset.ease || "power3.out";
+	const RESIZE_DEBOUNCE = readNumber(component.dataset.resizeDebounce, 150);
 	const ACTIVE_CLASS = "is-active";
 
 	const reduceMotion = window.matchMedia(
@@ -79,7 +79,7 @@ export function caseStudySlider() {
 	const layout = (amount) => {
 		const span = Math.max(1, items.length - 1);
 		progress = gsap.utils.clamp(0, 100, (amount / span) * 100);
-		root.dataset.progress = String(Math.round(progress * 10) / 10);
+		component.dataset.progress = String(Math.round(progress * 10) / 10);
 		items.forEach((item, index) => {
 			gsap.set(item, pose(index, amount));
 		});
@@ -333,7 +333,7 @@ export function caseStudySlider() {
 		setPagination();
 		bindDrag();
 		bindResize();
-		root.addEventListener("keydown", onKeyDown);
+		component.addEventListener("keydown", onKeyDown);
 	}
 
 	init();
@@ -343,18 +343,18 @@ export function caseStudySlider() {
 			return progress;
 		},
 	};
-	root.caseSlider = slider;
+	component.caseSlider = slider;
 
-	root._revertCaseSlider = () => {
+	component._revertCaseSlider = () => {
 		window.clearTimeout(resizeTimer);
 		commitTimer?.kill();
 		drag?.kill();
 		observer?.disconnect();
-		root.removeEventListener("keydown", onKeyDown);
+		component.removeEventListener("keydown", onKeyDown);
 		gsap.killTweensOf(proxy);
 		gsap.killTweensOf(items);
-		delete root.caseSlider;
-		delete root.dataset.progress;
+		delete component.caseSlider;
+		delete component.dataset.progress;
 	};
 
 	return slider;
