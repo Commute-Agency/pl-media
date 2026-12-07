@@ -1,99 +1,94 @@
-# PL Media scripts
+# Scripts de PL Media
 
-One file in `scripts/` is one Webflow animation. GSAP stays on the page. Lenis is started in the Webflow project, not by this repo. Production loads a **tag**. The next change gets a new tag.
+Cada funcionalidad o animación vive en `scripts/`. `master.js` es el coordinador: mira la página y arranca solo los archivos cuyo `component` coincide con un `data-component` del DOM. Producción carga una **etiqueta**. El siguiente cambio recibe una etiqueta nueva.
 
 ```text
 pl-media/
-├── master.js                    reads the manifest and loads GSAP + the animations
+├── master.js                    lee el manifiesto y carga GSAP y las animaciones
 ├── scripts/
-│   ├── manifest.js              generated from each file's component and plugins
-│   └── [animaiton-script].js    [data-component="{selector}"]
+│   ├── manifest.js              generado a partir del component y los plugins de cada archivo
+│   └── [script-animacion].js    [data-component="{selector}"]
 └── tooling/
-    ├── write-manifest.mjs       rebuilds scripts/manifest.js
-    └── sync-webflow-urls.mjs    fills the URL below from origin + current tag or commit
+    ├── write-manifest.mjs       regenera scripts/manifest.js
+    └── sync-webflow-urls.mjs    rellena la URL de abajo con origin y la etiqueta o el commit actual
 ```
 
-## On a Webflow page
-
-```text
-Designer element
-  data-component = value in the tree
-        │
-        ▼
-Site settings → Custom code → Footer code
-  1. Lenis         library and startup live in the Webflow project
-  2. master.js     loads GSAP, the plugins, and the animations on the page
-        │
-        ▼
-Publish
-```
-
-`master.js` is the only file pasted in Webflow. It reads `[data-component]` on that page and requests GSAP plus the plugins declared by those files. ScrollTrigger and Draggable come from jsDelivr. DrawSVG, CustomEase, Inertia, and MotionPath need their Webflow asset URLs in `pluginSources` inside `master.js`. Until a Club URL is set, master skips that animation and leaves the others running.
 
 
+---
 
-<!-- cdn-sync -->
+## Cómo incrustarlo
 
-Latest ref: `e04a750c15bea80ab2b5fff5e9e5101b030f5fca` on `Commute-Agency/pl-media` (commit; tag a release before production).
+Hay dos formas. La habitual es una sola etiqueta en el pie del sitio. La otra carga un archivo de `scripts/` y sus dependencias a mano.
 
-Boot:
+### A - Todo el sitio, desde el pie
+
+1. En el Designer, pon `data-component` en el elemento. El valor es el `component` de ese archivo (`modal`, `marquee`, `path`…).
+2. Ve a **Ajustes del sitio → Código personalizado → Código del pie**.
+3. Pega este código en el pie.
+4. Publica.
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/Commute-Agency/pl-media@1af6c00869c3375310cda72f3cdd364d7db5f114/master.js"></script>
 ```
 
-<!-- /cdn-sync -->
+`master.js` recorre la página, arranca solo los archivos que coinciden y carga las dependencias que cada uno declara. Si un plugin no tiene URL en `pluginSources`, esa funcionalidad se omite y el resto sigue. La misma etiqueta, con la referencia actual, está en [Etiqueta](#etiqueta).
 
+### B - Una sola funcionalidad
 
+Sustituye `master.js` por la ruta del archivo, por ejemplo `scripts/modal.js`. Antes de esa etiqueta tienen que estar sus dependencias: GSAP y, si el archivo lista `plugins`, esos plugins. El archivo no se llama solo: hay que ejecutar la función que exporta.
 
-Pushing a tag runs `.github/workflows/sync-webflow-url.yml`, which fills the URL above and commits it on the default branch. The tag stays where it is. To fill the same block locally:
-
-```bash
-node tooling/sync-webflow-urls.mjs
-node tooling/sync-webflow-urls.mjs 1.0.1
+```html
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script type="module">
+  import { modal } from "https://cdn.jsdelivr.net/gh/Commute-Agency/pl-media@[ETIQUETA AQUÍ]/scripts/modal.js";
+  modal();
+</script>
 ```
 
-## New version
+Sustituye `[ETIQUETA AQUÍ]` por la [referencia de abajo](#etiqueta). El nombre de la función y los plugins están al principio de cada archivo. ScrollTrigger y Draggable salen de jsDelivr. DrawSVG, CustomEase, Inertia y MotionPath usan las URLs de `pluginSources` en `master.js`.  
 
-```text
-edit scripts/<file>.js → node tooling/write-manifest.mjs → push → test with the commit SHA
-        → merge → git tag 1.0.1 && git push origin 1.0.1
-        → the tag push updates this README → paste in Webflow → publish
+
+---
+
+## Etiqueta
+
+La etiqueta se genera sola al hacer push a `develop`, o al publicar una etiqueta de versión.
+
+```html
+1af6c00869c3375310cda72f3cdd364d7db5f114
 ```
 
-A tag already used in Webflow stays frozen. jsDelivr keeps that URL. Do not move it.
 
-## New script
 
-Webflow still pastes only `master.js`. A new animation is a file under `scripts/` that the manifest can see.
+Desde aquí puedes usarla para cargar `master.js` en el proyecto, o el módulo que necesites, como en [Cómo incrustarlo](#cómo-incrustarlo).
 
-```text
-scripts/<file>.js
-  export const component   →  data-component on the element
-  export const plugins     →  names from pluginSources in master.js
-  export function …        →  the name master calls
-        │
-        ▼
-node tooling/write-manifest.mjs
-        │
-        ▼
-scripts/manifest.js        generated — do not edit
-```
+## Script nuevo
+
+Crea `scripts/<archivo>.js`. El nombre del archivo puede diferir del componente (`path-animation.js` → `path`).
+
+- `component`: valor único de `data-component` en Webflow.
+- `plugins`: lista de `pluginSources` en `master.js`, o `[]`. Claves: `ScrollTrigger`, `Draggable`, `DrawSVGPlugin`, `CustomEase`, `InertiaPlugin`, `MotionPathPlugin`.
+- La función exportada es la que llama `master.js`. No la invoques al final del archivo. Usa el global `gsap`; no lo importes.
 
 ```js
-export const component = "marquee";
+export const component = "my-component";
 export const plugins = [];
 
-export function marquee() {
-  const roots = document.querySelectorAll("[data-component='marquee']");
-  if (!roots.length) return;
+export function myComponent() {
+  const components = document.querySelectorAll("[data-component='my-component']");
+  if (!components.length) return;
+
+  function initMyComponent(component) {
+    // Inicializa este elemento.
+  }
+
+  function init() {
+    components.forEach(initMyComponent);
+  }
+
+  init();
 }
 ```
 
-`plugins` uses the keys in `pluginSources`: `ScrollTrigger`, `Draggable`, `DrawSVGPlugin`, `CustomEase`, `InertiaPlugin`, `MotionPathPlugin`. Core GSAP is loaded for you. A Club plugin with an empty URL in `master.js` makes boot skip this animation until that URL is set.
-
-Do not import GSAP or Lenis. Do not call the function at the bottom of the file. `master.js` does that when the attribute is on the page.
-
-Commit the new file and `scripts/manifest.js` together.
-
-A helper that another script imports, such as `case-study-slider.js`, exports only its function. No `component` line, so `write-manifest.mjs` leaves it out. Lenis is not part of this repo. If a script reads `window.lenis`, that instance comes from the Webflow project.
+Después, sigue [Cómo incrustarlo](#cómo-incrustarlo) para usarlo en el sitio.
