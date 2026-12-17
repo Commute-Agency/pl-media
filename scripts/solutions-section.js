@@ -64,8 +64,8 @@ export function solutionsSection() {
 			animation.to(
 				cards[step],
 				{
-					yPercent: 120,
-					rotateX: -10,
+					yPercent: -120,
+					rotateX: 10,
 				},
 				step,
 			);
