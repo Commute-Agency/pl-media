@@ -23,7 +23,6 @@ export function magneticCards() {
 	const PUSH_DURATION = 0.35;
 	const RESET_DURATION = 0.5;
 
-	const restRotation = (index) => (index % 2 === 0 ? -5 : 5);
 	const clampVelocity = gsap.utils.clamp(-MAX_VELOCITY, MAX_VELOCITY);
 	const clampSpin = gsap.utils.clamp(-MAX_SPIN, MAX_SPIN);
 
@@ -33,7 +32,7 @@ export function magneticCards() {
 			gsap.set(card, {
 				x: 0,
 				y: 0,
-				rotation: restRotation(index),
+				rotation: 0,
 				zIndex: index,
 				filter: "grayscale(0)",
 			});
@@ -84,7 +83,7 @@ export function magneticCards() {
 			gsap.to(card, {
 				x: 0,
 				y: 0,
-				rotation: restRotation(index),
+				rotation: 0,
 				filter: "grayscale(0)",
 				duration: RESET_DURATION,
 				ease: "power3.out",
@@ -123,7 +122,7 @@ export function magneticCards() {
 						y: { velocity: clampVelocity(deltaY * VELOCITY_SCALE), end: 0 },
 						rotation: {
 							velocity: clampSpin(deltaX * ROTATION_SCALE),
-							end: restRotation(index),
+							end: 0,
 						},
 					},
 					overwrite: "auto",
@@ -149,7 +148,7 @@ export function magneticCards() {
 					gsap.to(card, {
 						x: (dx / dist) * push,
 						y: (dy / dist) * push,
-						rotation: restRotation(index),
+						rotation: 0,
 						duration: PUSH_DURATION,
 						ease: "power3.out",
 						overwrite: "auto",
