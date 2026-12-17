@@ -61,14 +61,27 @@ export function solutionsSection() {
 		});
 
 		for (let step = 0; step < steps; step += 1) {
-			animation.to(
-				cards[step],
-				{
-					yPercent: -120,
-					rotateX: 10,
-				},
-				step,
-			);
+			// -150 (no -120): con la perspective del list y el pin a ~96px del top,
+			// -120 dejaba la card colgando arriba, detrás del navbar. El fade la saca del todo.
+			animation
+				.to(
+					cards[step],
+					{
+						yPercent: -150,
+						rotateX: 10,
+					},
+					step,
+				)
+				.to(
+					cards[step],
+					{
+						autoAlpha: 0,
+						duration: 0.3,
+						ease: "power1.in",
+						delay: 0,
+					},
+					step + 0.8,
+				);
 
 			for (let index = step + 1; index < cards.length; index += 1) {
 				const slot = index - step - 1;
